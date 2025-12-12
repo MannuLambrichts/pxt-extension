@@ -1,0 +1,41 @@
+{
+    "name": "pxt-extension",
+    "description": "",
+    "dependencies": {
+        "core": "*"
+    },
+    "files": [
+        "README.md",
+        "shims.d.ts",
+        "enums.d.ts",
+        "extension.ts",
+        "extension.cpp",
+        "sources/MicroBitDisplayCustom.cpp",
+        "sources/MicroBitDisplayCustom.h",
+        "sources/NRF52LedMatrixCustom.cpp",
+        "sources/NRF52LedMatrixCustom.h"
+    ],
+    "testFiles": [
+        "test.ts",
+        "main.ts",
+        "main.blocks"
+    ],
+    "targetVersions": {
+        "target": "8.0.18",
+        "targetId": "microbit"
+    },
+    "supportedTargets": [
+        "microbit"
+    ],
+    "preferredEditor": "blocksprj",
+    "bundleddirs": [
+        "libs/core"
+    ],
+    "disablesVariants": [
+        "mbdal"
+    ],
+    "yotta": {},
+    "simulator": {
+        "autoRun": true
+    }
+}
