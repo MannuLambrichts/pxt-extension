@@ -1,13 +1,5 @@
 extension.initDisplay()
-
-basic.showLeds(`
-    # . # . #
-    . # . # #
-    # . # # #
-    . # . # #
-    # . # # #
-    `)
-	
+basic.showString("Hello")
 basic.forever(function () {
     basic.pause(500)
 })

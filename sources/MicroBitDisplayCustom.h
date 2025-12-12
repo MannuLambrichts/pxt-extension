@@ -33,7 +33,7 @@ namespace codal {
 /**
  * Class definition for MicroBitDisplay
  */
-class MicroBitDisplayCustom : public NRF52LedMatrixCustom,  public AnimatedDisplay 
+class MicroBitDisplayCustom : public NRF52LEDMatrixCustom, public AnimatedDisplay 
 {
 
 public:

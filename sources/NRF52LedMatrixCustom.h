@@ -22,25 +22,24 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 */
 
-#ifndef NRF52_LED_MATRIX_H
-#define NRF52_LED_MATRIX_H
+#ifndef NRF52_LED_MATRIX_CUSTOM_H
+#define NRF52_LED_MATRIX_CUSTOM_H
 
-#include "CodalConfig.h"
-#include "LEDMatrix.h"
+#include "MicroBitCompat.h"
 #include "NRFLowLevelTimer.h"
 
-#define NRF52_LED_MATRIX_CLOCK_FREQUENCY        16000000            // Frequency of underlying hardware clock (must b 1MHz, 2Mhz 4Mhz, 8Mhz or 16MHz)
-#define NRF52_LED_MATRIX_FREQUENCY              60                  // Frequency of the frame update for the display
-#define NRF52_LED_MATRIX_MAXIMUM_COLUMNS        5                   // The maximum number of LEDMatrix columns supported by the hardware.
-#define NRF52_LED_MATRIX_LIGHTSENSE_STROBES     4                   // Multiple of strobe period to use for light sense
+#define NRF52_LED_MATRIX_CUSTOM_CLOCK_FREQUENCY        16000000            // Frequency of underlying hardware clock (must b 1MHz, 2Mhz 4Mhz, 8Mhz or 16MHz)
+#define NRF52_LED_MATRIX_CUSTOM_FREQUENCY              60                  // Frequency of the frame update for the display
+#define NRF52_LED_MATRIX_CUSTOM_MAXIMUM_COLUMNS        5                   // The maximum number of LEDMatrix columns supported by the hardware.
+#define NRF52_LED_MATRIX_CUSTOM_LIGHTSENSE_STROBES     4                   // Multiple of strobe period to use for light sense
 
 
 // TODO: Replace this with a resource allocated version
-#define NRF52_LEDMATRIX_GPIOTE_CHANNEL_BASE     1
-#define NRF52_LEDMATRIX_PPI_CHANNEL_BASE        3
+#define NRF52_LEDMATRIX_CUSTOM_GPIOTE_CHANNEL_BASE     1
+#define NRF52_LEDMATRIX_CUSTOM_PPI_CHANNEL_BASE        3
 
-#define NRF52_LEDMATRIX_STATUS_RESET            0x01
-#define NRF52_LEDMATRIX_STATUS_LIGHTREADY       0x02
+#define NRF52_LEDMATRIX_CUSTOM_STATUS_RESET            0x01
+#define NRF52_LEDMATRIX_CUSTOM_STATUS_LIGHTREADY       0x02
 
 namespace codal
 {
@@ -61,8 +60,8 @@ namespace codal
         uint32_t            quantum;            // The length of time allotted to each brightness level.
         uint32_t            lightLevel;         // Record of the last light level sampled.
         
-        int8_t              gpiote[NRF52_LED_MATRIX_MAXIMUM_COLUMNS];            // GPIOTE channels used by output columns.
-        int8_t              ppi[NRF52_LED_MATRIX_MAXIMUM_COLUMNS];               // PPI channels used by output columns.
+        int8_t              gpiote[NRF52_LED_MATRIX_CUSTOM_MAXIMUM_COLUMNS];            // GPIOTE channels used by output columns.
+        int8_t              ppi[NRF52_LED_MATRIX_CUSTOM_MAXIMUM_COLUMNS];               // PPI channels used by output columns.
 
         public:
         /**
@@ -175,4 +174,4 @@ namespace codal
     };
 }
 
-#endif
+#endif // NRF52_LED_MATRIX_CUSTOM_H

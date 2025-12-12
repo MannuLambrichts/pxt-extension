@@ -66,11 +66,11 @@ NRF52LEDMatrixCustom::NRF52LEDMatrixCustom(NRFLowLevelTimer &displayTimer, const
     this->mode = mode;
 
     // Validate that we can deliver the requested display.
-    if (matrixMap.columns <= NRF52_LED_MATRIX_MAXIMUM_COLUMNS)
+    if (matrixMap.columns <= NRF52_LED_MATRIX_CUSTOM_MAXIMUM_COLUMNS)
     {
         // Configure as a fixed period timer
         timer.setMode(TimerMode::TimerModeTimer);
-        timer.setClockSpeed(NRF52_LED_MATRIX_CLOCK_FREQUENCY/1000);
+        timer.setClockSpeed(NRF52_LED_MATRIX_CUSTOM_CLOCK_FREQUENCY/1000);
         timer.timer_pointer = display_irq;
 
         this->enable();
@@ -91,19 +91,19 @@ void NRF52LEDMatrixCustom::setDisplayMode(DisplayMode mode)
 {
     // Allocate GPIOTE and PPI channels
     // TODO: use a global allocator here, rather than static allocation.
-    if (!enabled || (status & NRF52_LEDMATRIX_STATUS_RESET))
+    if (!enabled || (status & NRF52_LEDMATRIX_CUSTOM_STATUS_RESET))
     {
         for (int channel = 0; channel < matrixMap.columns; channel++)
         {
-            gpiote[channel] = NRF52_LEDMATRIX_GPIOTE_CHANNEL_BASE + channel;
-            ppi[channel] = NRF52_LEDMATRIX_PPI_CHANNEL_BASE + channel;
+            gpiote[channel] = NRF52_LEDMATRIX_CUSTOM_GPIOTE_CHANNEL_BASE + channel;
+            ppi[channel] = NRF52_LEDMATRIX_CUSTOM_PPI_CHANNEL_BASE + channel;
 
             NRF_GPIOTE->CONFIG[gpiote[channel]] = 0x00010003 | (matrixMap.columnPins[channel]->name << 8);
             NRF_PPI->CH[ppi[channel]].EEP = (uint32_t) &timer.timer->EVENTS_COMPARE[channel+1];
             NRF_PPI->CH[ppi[channel]].TEP = (uint32_t) &NRF_GPIOTE->TASKS_SET[gpiote[channel]];
             NRF_PPI->CHENSET = 1 << ppi[channel];
         }
-        status &= ~NRF52_LEDMATRIX_STATUS_RESET;
+        status &= ~NRF52_LEDMATRIX_CUSTOM_STATUS_RESET;
     }
 
     // Determine the number of timeslots we'll need.
@@ -112,7 +112,7 @@ void NRF52LEDMatrixCustom::setDisplayMode(DisplayMode mode)
     if (mode == DISPLAY_MODE_BLACK_AND_WHITE_LIGHT_SENSE || mode == DISPLAY_MODE_GREYSCALE_LIGHT_SENSE)
         timeslots++;
 
-    timerPeriod = NRF52_LED_MATRIX_CLOCK_FREQUENCY / (NRF52_LED_MATRIX_FREQUENCY * timeslots);
+    timerPeriod = NRF52_LED_MATRIX_CUSTOM_CLOCK_FREQUENCY / (NRF52_LED_MATRIX_CUSTOM_FREQUENCY * timeslots);
     quantum = (timerPeriod * brightness) / (256 * 255);
     
     timer.setCompare(0, timerPeriod);
@@ -209,7 +209,7 @@ void NRF52LEDMatrixCustom::disable()
     for (int row = 0; row < matrixMap.rows; row++)
          matrixMap.rowPins[row]->getDigitalValue();
 
-    status &= ~NRF52_LEDMATRIX_STATUS_LIGHTREADY;
+    status &= ~NRF52_LEDMATRIX_CUSTOM_STATUS_LIGHTREADY;
 
     enabled = false;
 }
@@ -231,11 +231,11 @@ void NRF52LEDMatrixCustom::render()
     else
     {
         // We just completed a light sense strobe. Record the light level sensed.
-        lightLevel = 255 - ((255 * timer.timer->CC[1]) / (timerPeriod * NRF52_LED_MATRIX_LIGHTSENSE_STROBES));
-        status |= NRF52_LEDMATRIX_STATUS_LIGHTREADY;
+        lightLevel = 255 - ((255 * timer.timer->CC[1]) / (timerPeriod * NRF52_LED_MATRIX_CUSTOM_LIGHTSENSE_STROBES));
+        status |= NRF52_LEDMATRIX_CUSTOM_STATUS_LIGHTREADY;
 
         // Restore the hardware configuration into LED drive mode.
-        status |= NRF52_LEDMATRIX_STATUS_RESET;
+        status |= NRF52_LEDMATRIX_CUSTOM_STATUS_RESET;
         setDisplayMode(mode);
     }
     
@@ -299,14 +299,14 @@ void NRF52LEDMatrixCustom::render()
         // sense and capture the voltage on the LED rows, rather than drive them.
         
         // Extend the refresh period to allow for reasonable accuracy.
-        timer.setCompare(0, timerPeriod * NRF52_LED_MATRIX_LIGHTSENSE_STROBES);
+        timer.setCompare(0, timerPeriod * NRF52_LED_MATRIX_CUSTOM_LIGHTSENSE_STROBES);
        
         // Disable GPIOTE control on the columns pins, and set all column pins to HIGH.
         // n.b. we don't use GPIOTE to do this drive as we need to reuse the channels anyway...
         for (int column = 0; column < matrixMap.columns; column++)
         {
             NRF_GPIOTE->CONFIG[gpiote[column]] = 0;
-            timer.timer->CC[column+1] = timerPeriod * NRF52_LED_MATRIX_LIGHTSENSE_STROBES;
+            timer.timer->CC[column+1] = timerPeriod * NRF52_LED_MATRIX_CUSTOM_LIGHTSENSE_STROBES;
             matrixMap.columnPins[column]->setDigitalValue(1);
         }
 
@@ -369,18 +369,18 @@ NRF52LEDMatrixCustom::readLightLevel()
     if (mode == DisplayMode::DISPLAY_MODE_BLACK_AND_WHITE)
     {
         setDisplayMode(DisplayMode::DISPLAY_MODE_BLACK_AND_WHITE_LIGHT_SENSE);
-        status &= ~NRF52_LEDMATRIX_STATUS_LIGHTREADY;
+        status &= ~NRF52_LEDMATRIX_CUSTOM_STATUS_LIGHTREADY;
     }
 
     if (mode == DisplayMode::DISPLAY_MODE_GREYSCALE)
     {
         setDisplayMode(DisplayMode::DISPLAY_MODE_GREYSCALE_LIGHT_SENSE);
-        status &= ~NRF52_LEDMATRIX_STATUS_LIGHTREADY;
+        status &= ~NRF52_LEDMATRIX_CUSTOM_STATUS_LIGHTREADY;
     }
 
     // if we've just enabled light sensing, ensure we have a valid reading before returning.
-    if ( ( status & NRF52_LEDMATRIX_STATUS_LIGHTREADY) == 0)
-        fiber_sleep(1500.0f/((float)NRF52_LED_MATRIX_FREQUENCY));
+    if ( ( status & NRF52_LEDMATRIX_CUSTOM_STATUS_LIGHTREADY) == 0)
+        fiber_sleep(1500.0f/((float)NRF52_LED_MATRIX_CUSTOM_FREQUENCY));
 
     return lightLevel;
 }

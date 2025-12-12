@@ -41,7 +41,7 @@ using namespace codal;
   * @param id The id the display should use when sending events on the MessageBus. Defaults to DEVICE_ID_DISPLAY.
   */
 MicroBitDisplayCustom::MicroBitDisplayCustom(NRFLowLevelTimer& timer, const MatrixMap &map, uint16_t id) 
-	: NRF52LedMatrixCustom(timer, map, id, DisplayMode::DISPLAY_MODE_GREYSCALE)
+	: NRF52LEDMatrixCustom(timer, map, id, DisplayMode::DISPLAY_MODE_GREYSCALE)
 	, AnimatedDisplay(*this, id)
 {
 }
